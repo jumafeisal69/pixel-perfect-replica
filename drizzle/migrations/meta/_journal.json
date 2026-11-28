@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795837438890,
+      "tag": "0000_create_secure_business_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795837483557,
+      "tag": "0001_create_operations_and_accounting",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795837512226,
+      "tag": "0002_create_subscriptions_support_and_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795837531074,
+      "tag": "0003_secure_payment_proof_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795837590525,
+      "tag": "0004_add_contact_and_admin_grants",
+      "breakpoints": true
+    }
+  ]
+}
