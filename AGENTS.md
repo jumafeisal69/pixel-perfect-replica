@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep public website routes separate from authenticated business and platform routes so public pages remain shareable.
+- Store tenant records with business identifiers and enforce membership, roles and subscription restrictions in PostgreSQL; browser controls are not authorization.
+- Run financial and stock mutations through atomic database functions so records cannot be partially posted.
+- Use one root authentication listener and clear query caches before sign-out to prevent stale private data.
+- Use server functions for private workspace reads and privileged invitations, with verified bearer middleware.

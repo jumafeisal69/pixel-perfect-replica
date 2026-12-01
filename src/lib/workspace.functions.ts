@@ -21,11 +21,11 @@ export const getWorkspace = createServerFn({ method: "GET" })
     return {
       userId: context.userId,
       profile: profile.data,
-      roles: roles.data,
-      businesses: businesses.data,
-      branches: branches.data,
-      subscriptions: subscriptions.data,
-      plans: plans.data,
+      roles: roles.data ?? [],
+      businesses: businesses.data ?? [],
+      branches: branches.data ?? [],
+      subscriptions: subscriptions.data ?? [],
+      plans: plans.data ?? [],
     };
   });
 
@@ -94,7 +94,7 @@ export const inviteEmployee = createServerFn({ method: "POST" })
     const origin = getRequestHeader("origin") ?? getRequestHeader("x-forwarded-host");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: invited, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
-      redirectTo: origin?.startsWith("http") ? `${origin}/auth` : undefined,
+      ...(origin?.startsWith("http") ? { redirectTo: `${origin}/auth` } : {}),
     });
     if (error) throw new Error(error.message);
     const { error: roleError } = await context.supabase.from("user_roles").insert({ user_id: invited.user.id, business_id: data.businessId, role: data.role });
