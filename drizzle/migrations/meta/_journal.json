@@ -36,6 +36,20 @@
       "when": 1795837590525,
       "tag": "0004_add_contact_and_admin_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796183040659,
+      "tag": "0005_harden_tenant_permissions_and_accounting",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796183168886,
+      "tag": "0006_complete_transaction_validation_and_reporting",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { PublicLayout } from "@/components/public-layout";
 import { CTASection, FAQList } from "@/components/marketing";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
+import storePhoto from "@/assets/biasharapro-store.png.asset.json";
 
 export const Route = createFileRoute("/")({ head: () => pageHead("BiasharaPro — Your business, beautifully organised", "Run sales, stock, customers and accounting from one secure business workspace built for Tanzania."), component: HomePage });
 
@@ -15,24 +16,17 @@ const faqs = [
 
 function HomePage() {
   return <PublicLayout>
-    <section className="relative bg-canvas">
-      <div className="absolute inset-0 texture-grid opacity-35" />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 lg:grid-cols-[1.03fr_0.97fr] lg:px-8 lg:py-24">
-        <div className="animate-enter">
-          <div className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-xs font-bold text-primary shadow-sm"><Sparkles className="size-3.5" /> Built for ambitious African businesses</div>
-          <h1 className="mt-7 text-balance font-display text-5xl font-extrabold leading-[1.02] tracking-[-0.055em] sm:text-6xl lg:text-7xl">Your whole business.<br /><span className="text-primary">One clear view.</span></h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground">Sell with confidence, know your stock, understand your money, and give your team the right tools — all in one place.</p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button size="lg" className="h-12 px-6" asChild><Link to="/auth">Start your 14-day trial<ArrowRight /></Link></Button><Button size="lg" variant="outline" className="h-12 px-6" asChild><Link to="/features">Explore features<ChevronRight /></Link></Button></div>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">{["No card required","Set up in minutes","Your data stays yours"].map((item) => <span key={item} className="flex items-center gap-2"><Check className="size-4 text-primary" />{item}</span>)}</div>
-        </div>
-        <div className="relative mx-auto w-full max-w-xl lg:mx-0">
-          <div className="absolute -left-8 top-16 hidden -rotate-6 rounded-2xl bg-highlight p-4 shadow-lift sm:block"><p className="text-xs font-bold uppercase tracking-wider text-highlight-foreground">Today’s priority</p><p className="mt-1 font-display font-bold text-highlight-foreground">Know what sells.</p></div>
-          <div className="relative rotate-1 rounded-3xl border bg-card p-4 shadow-soft sm:p-6">
-            <div className="flex items-center justify-between border-b pb-5"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Store /></span><div><p className="font-display text-sm font-bold">Business overview</p><p className="text-xs text-muted-foreground">Live from your records</p></div></div><span className="rounded-full bg-success px-3 py-1 text-xs font-bold text-success-foreground">Connected</span></div>
-            <div className="mt-5 grid grid-cols-3 gap-3">{[{icon:ShoppingBag,label:"Sell"},{icon:PackageCheck,label:"Track"},{icon:Landmark,label:"Reconcile"}].map(({icon:Icon,label}) => <div key={label} className="rounded-2xl bg-canvas p-4 text-center"><Icon className="mx-auto size-5 text-primary" /><p className="mt-2 text-xs font-bold">{label}</p></div>)}</div>
-            <div className="mt-5 rounded-2xl bg-ink p-5 text-ink-foreground"><div className="flex items-center justify-between"><p className="font-display font-bold">Every sale tells the whole story</p><BarChart3 className="text-highlight" /></div><div className="mt-5 space-y-3">{[{n:"01",label:"Sale recorded",icon:ReceiptText},{n:"02",label:"Stock updated",icon:PackageCheck},{n:"03",label:"Books balanced",icon:WalletCards}].map(({n,label,icon:Icon}) => <div key={n as string} className="flex items-center gap-3 rounded-xl bg-sidebar-accent px-4 py-3"><span className="text-xs font-bold text-highlight">{n as string}</span><Icon className="size-4 text-sidebar-foreground" /><span className="text-sm font-medium">{label as string}</span><Check className="ml-auto size-4 text-highlight" /></div>)}</div></div>
-          </div>
-          <div className="absolute -bottom-7 -right-3 flex rotate-3 items-center gap-3 rounded-2xl border bg-card p-4 shadow-lift sm:-right-6"><ShieldCheck className="size-8 text-primary" /><div><p className="font-display text-sm font-bold">Private by design</p><p className="text-xs text-muted-foreground">Business-level data isolation</p></div></div>
+    <section className="relative min-h-[620px] bg-ink text-ink-foreground">
+      <img src={storePhoto.url} alt="A Tanzanian shop owner managing her store at the checkout" className="absolute inset-0 size-full object-cover object-right" fetchPriority="high" />
+      <div className="absolute inset-0 bg-ink/35" />
+      <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
+        <div className="max-w-xl animate-enter">
+          <p className="text-sm font-bold uppercase text-highlight">Business, with clarity</p>
+          <h1 className="mt-5 font-display text-5xl font-extrabold sm:text-6xl">BiasharaPro</h1>
+          <p className="mt-5 max-w-lg font-display text-3xl font-bold leading-tight">Your whole business.<br />One clear view.</p>
+          <p className="mt-6 max-w-md text-lg leading-8">Sales, stock, customers and accounting — connected in one secure workspace.</p>
+          <div className="mt-8 flex flex-wrap gap-3"><Button variant="hero" size="lg" asChild><Link to="/auth">Start your 14-day trial<ArrowRight /></Link></Button><Button variant="secondary" size="lg" asChild><Link to="/features">Explore features<ChevronRight /></Link></Button></div>
+          <div className="mt-6 flex flex-wrap gap-5 text-sm">{["No card required","Your data stays yours"].map(item=><span className="flex items-center gap-2" key={item}><Check className="size-4 text-highlight" />{item}</span>)}</div>
         </div>
       </div>
     </section>
