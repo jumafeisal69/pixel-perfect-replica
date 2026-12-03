@@ -46,9 +46,12 @@ export const getDashboard = createServerFn({ method: "GET" })
     ]);
     const error = sales.error ?? expenses.error ?? stock.error ?? customers.error ?? purchases.error;
     if (error) throw new Error("Dashboard data could not be loaded.");
-    const totalSales = (sales.data ?? []).reduce((sum, sale) => sum + Number(sale.total), 0);
-    const totalExpenses = (expenses.data ?? []).reduce((sum, item) => sum + Number(item.amount), 0);
-    const outstandingDebts = (sales.data ?? []).reduce((sum, sale) => sum + Math.max(0, Number(sale.total) - Number(sale.paid_amount)), 0);
+    const { data: totals, error: totalsError } = await context.supabase.rpc("dashboard_totals", { _business_id: data.businessId });
+    if (totalsError) throw new Error("Dashboard totals could not be loaded.");
+    const values = z.object({ sales: z.number(), expenses: z.number(), profit: z.number(), debts: z.number() }).parse(totals);
+    const totalSales = values.sales;
+    const totalExpenses = values.expenses;
+    const outstandingDebts = values.debts;
     const supplierBalances = (purchases.data ?? []).reduce((sum, item) => sum + Math.max(0, Number(item.total) - Number(item.paid_amount)), 0);
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date(); date.setUTCDate(date.getUTCDate() - (6 - index));
@@ -61,7 +64,7 @@ export const getDashboard = createServerFn({ method: "GET" })
       };
     });
     return {
-      totalSales, totalExpenses, netProfit: totalSales - totalExpenses, outstandingDebts, supplierBalances,
+      totalSales, totalExpenses, netProfit: values.profit, outstandingDebts, supplierBalances,
       customerCount: customers.count ?? 0,
       lowStock: (stock.data ?? []).filter((item) => item.quantity <= item.reorder_level),
       recentSales: (sales.data ?? []).slice(0, 8),
@@ -91,7 +94,9 @@ export const inviteEmployee = createServerFn({ method: "POST" })
     const { count } = await context.supabase.from("user_roles").select("id", { count: "exact", head: true }).eq("business_id", data.businessId);
     const limit = subscription?.subscription_plans?.employee_limit ?? 1;
     if ((count ?? 0) >= limit) throw new Error(`Your plan allows up to ${limit} team members.`);
-    const origin = getRequestHeader("origin") ?? getRequestHeader("x-forwarded-host");
+    const { data: branch, error: branchCheckError } = await context.supabase.from("branches").select("id").eq("id", data.branchId).eq("business_id", data.businessId).maybeSingle();
+    if (branchCheckError || !branch) throw new Error("Choose a branch in this business.");
+    const origin = getRequestHeader("origin");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: invited, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
       ...(origin?.startsWith("http") ? { redirectTo: `${origin}/auth` } : {}),

@@ -30,12 +30,14 @@ import { Route as AuthenticatedAppFinanceRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppInventoryRouteImport } from './routes/_authenticated/app/inventory'
 import { Route as AuthenticatedAppPosRouteImport } from './routes/_authenticated/app/pos'
 import { Route as AuthenticatedAppProductsRouteImport } from './routes/_authenticated/app/products'
+import { Route as AuthenticatedAppPurchasesRouteImport } from './routes/_authenticated/app/purchases'
 import { Route as AuthenticatedAppReportsRouteImport } from './routes/_authenticated/app/reports'
 import { Route as AuthenticatedAppSalesRouteImport } from './routes/_authenticated/app/sales'
 import { Route as AuthenticatedAppSubscriptionRouteImport } from './routes/_authenticated/app/subscription'
 import { Route as AuthenticatedAppSuppliersRouteImport } from './routes/_authenticated/app/suppliers'
 import { Route as AuthenticatedAppSupportRouteImport } from './routes/_authenticated/app/support'
 import { Route as AuthenticatedAppTeamRouteImport } from './routes/_authenticated/app/team'
+import { Route as AuthenticatedAppReceiptIdRouteImport } from './routes/_authenticated/app/receipt.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -145,6 +147,12 @@ const AuthenticatedAppProductsRoute =
     path: '/products',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
+const AuthenticatedAppPurchasesRoute =
+  AuthenticatedAppPurchasesRouteImport.update({
+    id: '/purchases',
+    path: '/purchases',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppReportsRoute = AuthenticatedAppReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -177,6 +185,12 @@ const AuthenticatedAppTeamRoute = AuthenticatedAppTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppReceiptIdRoute =
+  AuthenticatedAppReceiptIdRouteImport.update({
+    id: '/receipt/$id',
+    path: '/receipt/$id',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -199,12 +213,14 @@ export interface FileRoutesByFullPath {
   '/app/inventory': typeof AuthenticatedAppInventoryRoute
   '/app/pos': typeof AuthenticatedAppPosRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
+  '/app/purchases': typeof AuthenticatedAppPurchasesRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
   '/app/sales': typeof AuthenticatedAppSalesRoute
   '/app/subscription': typeof AuthenticatedAppSubscriptionRoute
   '/app/suppliers': typeof AuthenticatedAppSuppliersRoute
   '/app/support': typeof AuthenticatedAppSupportRoute
   '/app/team': typeof AuthenticatedAppTeamRoute
+  '/app/receipt/$id': typeof AuthenticatedAppReceiptIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -227,12 +243,14 @@ export interface FileRoutesByTo {
   '/app/inventory': typeof AuthenticatedAppInventoryRoute
   '/app/pos': typeof AuthenticatedAppPosRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
+  '/app/purchases': typeof AuthenticatedAppPurchasesRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
   '/app/sales': typeof AuthenticatedAppSalesRoute
   '/app/subscription': typeof AuthenticatedAppSubscriptionRoute
   '/app/suppliers': typeof AuthenticatedAppSuppliersRoute
   '/app/support': typeof AuthenticatedAppSupportRoute
   '/app/team': typeof AuthenticatedAppTeamRoute
+  '/app/receipt/$id': typeof AuthenticatedAppReceiptIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -257,12 +275,14 @@ export interface FileRoutesById {
   '/_authenticated/app/inventory': typeof AuthenticatedAppInventoryRoute
   '/_authenticated/app/pos': typeof AuthenticatedAppPosRoute
   '/_authenticated/app/products': typeof AuthenticatedAppProductsRoute
+  '/_authenticated/app/purchases': typeof AuthenticatedAppPurchasesRoute
   '/_authenticated/app/reports': typeof AuthenticatedAppReportsRoute
   '/_authenticated/app/sales': typeof AuthenticatedAppSalesRoute
   '/_authenticated/app/subscription': typeof AuthenticatedAppSubscriptionRoute
   '/_authenticated/app/suppliers': typeof AuthenticatedAppSuppliersRoute
   '/_authenticated/app/support': typeof AuthenticatedAppSupportRoute
   '/_authenticated/app/team': typeof AuthenticatedAppTeamRoute
+  '/_authenticated/app/receipt/$id': typeof AuthenticatedAppReceiptIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -287,12 +307,14 @@ export interface FileRouteTypes {
     | '/app/inventory'
     | '/app/pos'
     | '/app/products'
+    | '/app/purchases'
     | '/app/reports'
     | '/app/sales'
     | '/app/subscription'
     | '/app/suppliers'
     | '/app/support'
     | '/app/team'
+    | '/app/receipt/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -315,12 +337,14 @@ export interface FileRouteTypes {
     | '/app/inventory'
     | '/app/pos'
     | '/app/products'
+    | '/app/purchases'
     | '/app/reports'
     | '/app/sales'
     | '/app/subscription'
     | '/app/suppliers'
     | '/app/support'
     | '/app/team'
+    | '/app/receipt/$id'
   id:
     | '__root__'
     | '/'
@@ -344,12 +368,14 @@ export interface FileRouteTypes {
     | '/_authenticated/app/inventory'
     | '/_authenticated/app/pos'
     | '/_authenticated/app/products'
+    | '/_authenticated/app/purchases'
     | '/_authenticated/app/reports'
     | '/_authenticated/app/sales'
     | '/_authenticated/app/subscription'
     | '/_authenticated/app/suppliers'
     | '/_authenticated/app/support'
     | '/_authenticated/app/team'
+    | '/_authenticated/app/receipt/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -516,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppProductsRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/app/purchases': {
+      id: '/_authenticated/app/purchases'
+      path: '/purchases'
+      fullPath: '/app/purchases'
+      preLoaderRoute: typeof AuthenticatedAppPurchasesRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/app/reports': {
       id: '/_authenticated/app/reports'
       path: '/reports'
@@ -558,6 +591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppTeamRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/app/receipt/$id': {
+      id: '/_authenticated/app/receipt/$id'
+      path: '/receipt/$id'
+      fullPath: '/app/receipt/$id'
+      preLoaderRoute: typeof AuthenticatedAppReceiptIdRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
   }
 }
 
@@ -568,12 +608,14 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppInventoryRoute: typeof AuthenticatedAppInventoryRoute
   AuthenticatedAppPosRoute: typeof AuthenticatedAppPosRoute
   AuthenticatedAppProductsRoute: typeof AuthenticatedAppProductsRoute
+  AuthenticatedAppPurchasesRoute: typeof AuthenticatedAppPurchasesRoute
   AuthenticatedAppReportsRoute: typeof AuthenticatedAppReportsRoute
   AuthenticatedAppSalesRoute: typeof AuthenticatedAppSalesRoute
   AuthenticatedAppSubscriptionRoute: typeof AuthenticatedAppSubscriptionRoute
   AuthenticatedAppSuppliersRoute: typeof AuthenticatedAppSuppliersRoute
   AuthenticatedAppSupportRoute: typeof AuthenticatedAppSupportRoute
   AuthenticatedAppTeamRoute: typeof AuthenticatedAppTeamRoute
+  AuthenticatedAppReceiptIdRoute: typeof AuthenticatedAppReceiptIdRoute
 }
 
 const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
@@ -583,12 +625,14 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppInventoryRoute: AuthenticatedAppInventoryRoute,
   AuthenticatedAppPosRoute: AuthenticatedAppPosRoute,
   AuthenticatedAppProductsRoute: AuthenticatedAppProductsRoute,
+  AuthenticatedAppPurchasesRoute: AuthenticatedAppPurchasesRoute,
   AuthenticatedAppReportsRoute: AuthenticatedAppReportsRoute,
   AuthenticatedAppSalesRoute: AuthenticatedAppSalesRoute,
   AuthenticatedAppSubscriptionRoute: AuthenticatedAppSubscriptionRoute,
   AuthenticatedAppSuppliersRoute: AuthenticatedAppSuppliersRoute,
   AuthenticatedAppSupportRoute: AuthenticatedAppSupportRoute,
   AuthenticatedAppTeamRoute: AuthenticatedAppTeamRoute,
+  AuthenticatedAppReceiptIdRoute: AuthenticatedAppReceiptIdRoute,
 }
 
 const AuthenticatedAppRouteRouteWithChildren =
