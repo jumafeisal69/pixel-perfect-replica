@@ -35,3 +35,7 @@ use the editor.
 - Run financial and stock mutations through atomic database functions so records cannot be partially posted.
 - Use one root authentication listener and clear query caches before sign-out to prevent stale private data.
 - Use server functions for private workspace reads and privileged invitations, with verified bearer middleware.
+
+- Lazy-load Excel workbook generation only from browser export actions to keep it outside server runtime work.
+- Store product/proof media in private tenant-folder buckets and serve signed URLs; database backups do not include these files.
+- Keep rollback-only SQL regression fixtures next to application tests and never leave verification financial records in real businesses.

@@ -1,0 +1,51 @@
+-- Rollback-only regression checks: no businesses or financial test records persist.
+DO $$
+DECLARE owner_id uuid; b1 uuid; b2 uuid; branch1 uuid; branch2 uuid; p1 uuid; p2 uuid; customer1 uuid; supplier1 uuid; sid uuid; po uuid; item_id uuid; payment_id uuid; plan uuid; qty numeric; n integer:=0; passed integer:=0; blocked boolean;
+BEGIN
+ SELECT id INTO owner_id FROM public.profiles ORDER BY created_at LIMIT 1;
+ SELECT id INTO plan FROM public.subscription_plans WHERE active ORDER BY sort_order LIMIT 1;
+ IF owner_id IS NULL OR plan IS NULL THEN RAISE EXCEPTION 'Registered profile and plan required for regression checks'; END IF;
+ BEGIN
+  PERFORM set_config('request.jwt.claim.sub',owner_id::text,true);
+  b1:=public.register_business('Rollback Verification A','Retail','TZS','Africa/Dar_es_Salaam',18,plan);
+  b2:=public.register_business('Rollback Verification B','Retail','TZS','Africa/Dar_es_Salaam',0,plan);
+  SELECT id INTO branch1 FROM public.branches WHERE business_id=b1;
+  SELECT id INTO branch2 FROM public.branches WHERE business_id=b2;
+  INSERT INTO public.products(business_id,name,purchase_price,selling_price) VALUES(b1,'Verification stock',600,1000) RETURNING id INTO p1;
+  INSERT INTO public.products(business_id,name,purchase_price,selling_price) VALUES(b2,'Other tenant stock',600,1000) RETURNING id INTO p2;
+  INSERT INTO public.customers(business_id,name) VALUES(b1,'Verification customer') RETURNING id INTO customer1;
+  INSERT INTO public.suppliers(business_id,name) VALUES(b1,'Verification supplier') RETURNING id INTO supplier1;
+  PERFORM public.adjust_stock(b1,branch1,p1,10,'opening','Opening verification stock');
+  sid:=public.create_sale(b1,branch1,customer1,'credit',0,500,jsonb_build_array(jsonb_build_object('product_id',p1,'quantity',2)));
+  IF (SELECT total FROM public.sales WHERE id=sid)<>2360 THEN RAISE EXCEPTION 'Tax calculation failed'; END IF; passed:=passed+1;
+  SELECT quantity INTO qty FROM public.product_stock WHERE product_id=p1 AND branch_id=branch1;
+  IF qty<>8 THEN RAISE EXCEPTION 'Sale stock deduction failed'; END IF; passed:=passed+1;
+  IF (SELECT sum(l.debit-l.credit) FROM public.journal_lines l JOIN public.journal_entries j ON j.id=l.entry_id WHERE j.source_id=sid)<>0 THEN RAISE EXCEPTION 'Sale journals do not balance'; END IF; passed:=passed+1;
+  IF (SELECT sum(l.debit) FROM public.journal_lines l JOIN public.accounts a ON a.id=l.account_id JOIN public.journal_entries j ON j.id=l.entry_id WHERE j.source_id=sid AND a.code='1100')<>1860 THEN RAISE EXCEPTION 'Credit deposit receivable incorrect'; END IF; passed:=passed+1;
+  PERFORM public.receive_customer_payment(b1,sid,860,'cash','Verification payment');
+  IF (SELECT paid_amount FROM public.sales WHERE id=sid)<>1360 THEN RAISE EXCEPTION 'Customer payment failed'; END IF; passed:=passed+1;
+  blocked:=false; BEGIN PERFORM public.create_sale(b1,branch1,NULL,'cash',0,0,jsonb_build_array(jsonb_build_object('product_id',p1,'quantity',100))); EXCEPTION WHEN OTHERS THEN blocked:=true; END;
+  IF NOT blocked OR (SELECT quantity FROM public.product_stock WHERE product_id=p1 AND branch_id=branch1)<>8 THEN RAISE EXCEPTION 'Insufficient-stock rollback failed'; END IF; passed:=passed+1;
+  blocked:=false; BEGIN INSERT INTO public.product_stock(business_id,branch_id,product_id,quantity) VALUES(b1,branch2,p2,1); EXCEPTION WHEN OTHERS THEN blocked:=true; END;
+  IF NOT blocked THEN RAISE EXCEPTION 'Cross-tenant references accepted'; END IF; passed:=passed+1;
+  po:=public.receive_purchase(b1,branch1,supplier1,jsonb_build_array(jsonb_build_object('product_id',p1,'quantity',3,'unit_cost',600)));
+  PERFORM public.pay_supplier(b1,po,800,'cash','Verification supplier payment');
+  IF (SELECT total-paid_amount FROM public.purchase_orders WHERE id=po)<>1000 THEN RAISE EXCEPTION 'Supplier balance incorrect'; END IF; passed:=passed+1;
+  SELECT id INTO item_id FROM public.sale_items WHERE sale_id=sid LIMIT 1;
+  PERFORM public.return_sale_item(b1,item_id,1,'Verification return');
+  IF (SELECT quantity FROM public.product_stock WHERE product_id=p1 AND branch_id=branch1)<>12 THEN RAISE EXCEPTION 'Return did not restore stock'; END IF; passed:=passed+1;
+  IF EXISTS(SELECT j.id FROM public.journal_entries j JOIN public.journal_lines l ON l.entry_id=j.id WHERE j.business_id=b1 GROUP BY j.id HAVING sum(l.debit-l.credit)<>0) THEN RAISE EXCEPTION 'Unbalanced journal found'; END IF; passed:=passed+1;
+  SELECT count(*) INTO n FROM public.products WHERE business_id=b1;
+  UPDATE public.subscriptions SET expires_at=now()-interval '10 days' WHERE business_id=b1;
+  blocked:=false;BEGIN PERFORM public.create_sale(b1,branch1,NULL,'cash',0,0,jsonb_build_array(jsonb_build_object('product_id',p1,'quantity',1)));EXCEPTION WHEN OTHERS THEN blocked:=true;END;
+  IF NOT blocked OR (SELECT count(*) FROM public.products WHERE business_id=b1)<>n THEN RAISE EXCEPTION 'Expiry restriction or preservation failed';END IF;passed:=passed+1;
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+  IF public.is_business_member(b1) OR public.is_super_admin() THEN RAISE EXCEPTION 'Unassigned user gained tenant or platform access';END IF;passed:=passed+1;
+  blocked:=false;BEGIN PERFORM public.review_subscription_payment(gen_random_uuid(),true,'Unauthorized approval');EXCEPTION WHEN OTHERS THEN blocked:=true;END;
+  IF NOT blocked THEN RAISE EXCEPTION 'Unassigned user approved payment';END IF;passed:=passed+1;
+  RAISE EXCEPTION USING ERRCODE='P9999',MESSAGE='rollback verification data';
+ EXCEPTION WHEN SQLSTATE 'P9999' THEN NULL;
+ END;
+ IF passed<>13 THEN RAISE EXCEPTION 'Expected 13 database checks, passed %',passed;END IF;
+ RAISE NOTICE '13 database regression checks passed; test data rolled back';
+END $$;

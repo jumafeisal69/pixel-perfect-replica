@@ -1110,6 +1110,39 @@ export type Database = {
           },
         ]
       }
+      role_templates: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          name: string
+          permissions: Database["public"]["Enums"]["app_role"][]
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          name: string
+          permissions?: Database["public"]["Enums"]["app_role"][]
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          permissions?: Database["public"]["Enums"]["app_role"][]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_templates_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sale_items: {
         Row: {
           business_id: string
@@ -1392,6 +1425,7 @@ export type Database = {
         Row: {
           active: boolean
           branch_limit: number
+          capabilities: NonNullable<Json>
           created_at: string
           currency: string
           description: string
@@ -1409,6 +1443,7 @@ export type Database = {
         Insert: {
           active?: boolean
           branch_limit: number
+          capabilities?: NonNullable<Json>
           created_at?: string
           currency?: string
           description: string
@@ -1425,6 +1460,7 @@ export type Database = {
         Update: {
           active?: boolean
           branch_limit?: number
+          capabilities?: NonNullable<Json>
           created_at?: string
           currency?: string
           description?: string
@@ -1699,6 +1735,7 @@ export type Database = {
         Row: {
           business_id: string | null
           created_at: string
+          custom_role_id: string | null
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
@@ -1707,6 +1744,7 @@ export type Database = {
         Insert: {
           business_id?: string | null
           created_at?: string
+          custom_role_id?: string | null
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
@@ -1714,6 +1752,7 @@ export type Database = {
         Update: {
           business_id?: string | null
           created_at?: string
+          custom_role_id?: string | null
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
@@ -1724,6 +1763,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_roles_custom_role_id_fkey"
+            columns: ["custom_role_id"]
+            isOneToOne: false
+            referencedRelation: "role_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -1746,6 +1792,10 @@ export type Database = {
       }
       business_has_access: { Args: { _business_id: string }; Returns: boolean }
       can_access_branch: {
+        Args: { _branch_id: string; _business_id: string }
+        Returns: boolean
+      }
+      can_read_branch: {
         Args: { _branch_id: string; _business_id: string }
         Returns: boolean
       }
@@ -1773,11 +1823,16 @@ export type Database = {
         }
         Returns: string
       }
+      current_plan_capability: {
+        Args: { _business_id: string; _feature: string }
+        Returns: boolean
+      }
       dashboard_totals: { Args: { _business_id: string }; Returns: Json }
       extend_subscription: {
         Args: { _business_id: string; _days: number }
         Returns: undefined
       }
+      financial_summary: { Args: { _business_id: string }; Returns: Json }
       has_business_role: {
         Args: {
           _business_id: string
@@ -1803,6 +1858,15 @@ export type Database = {
           _reference: string
         }
         Returns: string
+      }
+      payment_instructions: { Args: Record<PropertyKey, never>; Returns: Json }
+      period_reports: {
+        Args: { _business_id: string; _from: string; _to: string }
+        Returns: Json
+      }
+      plan_allows: {
+        Args: { _business_id: string; _feature: string }
+        Returns: boolean
       }
       post_journal: {
         Args: {

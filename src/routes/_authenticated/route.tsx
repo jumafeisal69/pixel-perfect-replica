@@ -10,4 +10,10 @@ export const Route = createFileRoute("/_authenticated")({
   },
   component: AuthenticatedLayout,
 });
-function AuthenticatedLayout() { return <BusinessProvider><Outlet /></BusinessProvider>; }
+function AuthenticatedLayout() {
+  return (
+    <BusinessProvider>
+      <Outlet />
+    </BusinessProvider>
+  );
+}

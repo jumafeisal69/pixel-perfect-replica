@@ -1,14 +1,23 @@
 # BiasharaPro build roadmap
 
-- [ ] Public website: home, about, features, pricing, contact, FAQ, legal pages
-- [ ] Secure email/social authentication, password recovery, full user profiles
-- [ ] Business onboarding and strict multi-tenant database/RLS foundation
-- [ ] Real-data dashboard, products, inventory, POS, customers, suppliers, finance
-- [ ] Employees, roles, branches and subscription-aware access
-- [ ] Reports, printable documents and spreadsheet exports
-- [ ] Super Admin businesses, plans, payments, support and activity controls
-- [ ] Manual subscription payments, renewal and backend expiry enforcement
-- [ ] Notifications, support requests and secure payment-proof storage
-- [ ] Security, core workflow tests, responsive verification and production handoff
-- [ ] Provision jumafeisal69@gmail.com as initial Super Admin (blocked until that account registers)
-- [ ] Custom domain, HTTPS, backups and live payment gateways (blocked: external accounts/configuration)
+## Completed implementation
+- [x] Public website, sign-in, registration, password recovery and business onboarding
+- [x] Tenant database foundation, private images, products, services, categories and barcodes
+- [x] Dashboard, POS, credit sales, returns, inventory adjustments, transfers and history
+- [x] Customers, suppliers, received purchases, payments and expenses
+- [x] Double-entry journals, financial summaries, period reports, receipts, PDF printing and native Excel export
+- [x] Standard/custom staff roles, invitations, branches, profile settings and business switching
+- [x] Super Admin businesses, plans, payments, durations, support, announcements and activity
+- [x] Backend expiry restrictions, manual payment submissions and verified renewal
+- [x] Notifications, proof-file restrictions, authorization hardening and regression checks
+- [x] Initial Super Admin provisioned for jumafeisal69@gmail.com
+
+## Release blockers and remaining scope
+- [ ] Confirm provisional prices and verified merchant details (waiting for user answers)
+- [ ] Two-account end-to-end RLS and employee invitation checks (temporary test account declined)
+- [ ] Email confirmation, recovery delivery and social provider round-trip checks (need real email/provider interaction)
+- [ ] Full end-to-end checkout and receipt walkthrough with a disposable business (avoid adding accounting test rows to the real business)
+- [ ] Purchase-order drafts, quotations, full customer statements, production-scale pagination and total storage-quota enforcement (not yet implemented; release scope remains incomplete)
+- [ ] Publish and verify live deployment (not production-ready until remaining checks pass)
+- [ ] Domain ownership, DNS/HTTPS verification and live payment gateways (external configuration required)
+- [ ] Verify available backup inventory and test recovery (user Backups page and separate recovery destination required)

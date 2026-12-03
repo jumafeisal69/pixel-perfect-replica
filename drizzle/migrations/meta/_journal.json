@@ -50,6 +50,90 @@
       "when": 1796183168886,
       "tag": "0006_complete_transaction_validation_and_reporting",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796273019574,
+      "tag": "0007_enforce_branch_security_and_plan_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796273111391,
+      "tag": "0008_verify_transaction_security_regressions",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796273247110,
+      "tag": "0009_remove_inherited_privileged_function_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796273292059,
+      "tag": "0010_tighten_public_grants_and_transaction_inputs",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796273333522,
+      "tag": "0011_fix_shared_input_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796273436215,
+      "tag": "0012_add_period_reports_and_permission_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796273535280,
+      "tag": "0013_secure_product_images_and_subscription_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796273622699,
+      "tag": "0014_fix_renewal_duration_selection",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796273637192,
+      "tag": "0015_verify_subscription_renewal_and_privilege_boundaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796273705171,
+      "tag": "0016_add_custom_business_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796273770218,
+      "tag": "0017_enforce_custom_role_and_feature_boundaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796273861342,
+      "tag": "0018_apply_current_plan_reporting_limits",
+      "breakpoints": true
     }
   ]
 }
