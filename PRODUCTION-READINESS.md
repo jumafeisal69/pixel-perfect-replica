@@ -26,7 +26,7 @@ Anonymous execution grants were removed from privileged database functions. Inte
 - Production deployment, custom domain certificate and backup inventory have not been verified.
 
 ## Required external decisions
-1. Confirm monthly plan prices (currently provisional TZS 25,000 / 65,000 / 150,000).
+1. Starter is TZS 10,000 monthly, used as the default after the user supplied 10,000 and skipped plan clarification. Growth TZS 65,000 and Business TZS 150,000 remain provisional and unconfirmed.
 2. Supply verified merchant/bank instructions through the Admin Settings screen. Never provide private payment credentials in chat.
 3. Configure payment providers only after obtaining their real credentials via Project Settings → Secrets; no automated gateway is connected.
 4. Approve release only after the outstanding verification and missing scope are completed.

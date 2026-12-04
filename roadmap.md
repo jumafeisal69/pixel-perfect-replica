@@ -13,7 +13,8 @@
 - [x] Initial Super Admin provisioned for jumafeisal69@gmail.com
 
 ## Release blockers and remaining scope
-- [ ] Confirm provisional prices and verified merchant details (waiting for user answers)
+- [x] Apply TZS 10,000 monthly to Starter (default after plan clarification was skipped)
+- [ ] Confirm Growth/Business provisional prices and verified merchant details (remaining prices unconfirmed; payment-details question open)
 - [ ] Two-account end-to-end RLS and employee invitation checks (temporary test account declined)
 - [ ] Email confirmation, recovery delivery and social provider round-trip checks (need real email/provider interaction)
 - [ ] Full end-to-end checkout and receipt walkthrough with a disposable business (avoid adding accounting test rows to the real business)
