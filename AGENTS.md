@@ -39,3 +39,4 @@ use the editor.
 - Lazy-load Excel workbook generation only from browser export actions to keep it outside server runtime work.
 - Store product/proof media in private tenant-folder buckets and serve signed URLs; database backups do not include these files.
 - Keep rollback-only SQL regression fixtures next to application tests and never leave verification financial records in real businesses.
+- Keep home-screen installation manifest-only unless offline use is explicitly requested; app-shell service workers can serve stale previews and must follow the PWA skill.

@@ -11,6 +11,7 @@
 - [x] Backend expiry restrictions, manual payment submissions and verified renewal
 - [x] Notifications, proof-file restrictions, authorization hardening and regression checks
 - [x] Initial Super Admin provisioned for jumafeisal69@gmail.com
+- [x] Manifest-only home-screen installation with branded icons and a secure dashboard launch
 
 ## Release blockers and remaining scope
 - [x] Apply TZS 10,000 monthly to Starter (default after plan clarification was skipped)
