@@ -14,6 +14,7 @@
 - [x] Manifest-only home-screen installation with branded icons and a secure dashboard launch
 
 ## Release blockers and remaining scope
+- [ ] Phone-and-password registration with SMS confirmation (implement screens; SMS service setup and real-number verification required)
 - [x] Apply TZS 10,000 monthly to Starter (default after plan clarification was skipped)
 - [ ] Confirm Growth/Business provisional prices and verified merchant details (remaining prices unconfirmed; payment-details question open)
 - [ ] Two-account end-to-end RLS and employee invitation checks (temporary test account declined)

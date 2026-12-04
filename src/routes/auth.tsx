@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageHead } from "@/lib/seo";
+import { normalizeAccountPhone, passwordCredentials } from "@/lib/phone-auth";
 
 export const Route = createFileRoute("/auth")({
   head: () =>
@@ -48,7 +49,8 @@ function AuthPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [confirmationEmail, setConfirmationEmail] = useState("");
+  const [method, setMethod] = useState<"phone" | "email">("phone");
+  const [confirmationPhone, setConfirmationPhone] = useState("");
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
@@ -59,23 +61,29 @@ function AuthPage() {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     setLoading(true);
-    const email = String(values.get("email"));
+    const identifier = String(values.get("identifier"));
     const password = String(values.get("password"));
     try {
       if (mode === "signup") {
         const fullName = String(values.get("fullName"));
-        const { error } = await supabase.auth.signUp({
-          email,
+        const phone = normalizeAccountPhone(identifier);
+        const { data, error } = await supabase.auth.signUp({
+          phone,
           password,
-          options: {
-            data: { full_name: fullName },
-            emailRedirectTo: `${window.location.origin}/auth`,
-          },
+          options: { data: { full_name: fullName }, channel: "sms" },
         });
         if (error) throw error;
-        setConfirmationEmail(email);
+        if (data.session) {
+          await supabase.auth.signOut();
+          throw new Error(
+            "SMS confirmation must be enabled before phone registration can continue.",
+          );
+        }
+        setConfirmationPhone(phone);
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword(
+          passwordCredentials(identifier, password, method),
+        );
         if (error) throw error;
         await navigate({ to: "/app/dashboard" });
       }
@@ -94,29 +102,72 @@ function AuthPage() {
     else if (!result.redirected) await navigate({ to: "/app/dashboard" });
     setLoading(false);
   }
-  if (confirmationEmail)
+  async function verifyPhone(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    try {
+      const token = String(new FormData(event.currentTarget).get("code")).trim();
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: confirmationPhone,
+        token,
+        type: "sms",
+      });
+      if (error) throw error;
+      if (!data.session) throw new Error("Phone verification did not complete. Please try again.");
+      await navigate({ to: "/app/dashboard" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Verification failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  async function resendCode() {
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resend({ type: "sms", phone: confirmationPhone });
+      if (error) throw error;
+      toast.success("A new confirmation code has been sent.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Code could not be sent.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  if (confirmationPhone)
     return (
       <AuthFrame>
         <div className="text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-success text-success-foreground">
+          <span className="mx-auto grid size-14 place-items-center rounded-lg bg-success text-success-foreground">
             <Check className="size-7" />
           </span>
-          <h1 className="mt-6 font-display text-3xl font-extrabold tracking-tight">
-            Check your email
-          </h1>
+          <h1 className="mt-6 font-display text-3xl font-extrabold">Confirm your phone number</h1>
           <p className="mt-4 leading-7 text-muted-foreground">
-            We sent a confirmation link to{" "}
-            <strong className="text-foreground">{confirmationEmail}</strong>. Confirm your email,
-            then sign in to set up your business.
+            Enter the SMS code sent to{" "}
+            <strong className="text-foreground">{confirmationPhone}</strong>.
           </p>
-          <Button
-            className="mt-7"
-            onClick={() => {
-              setConfirmationEmail("");
-              setMode("signin");
-            }}
-          >
-            Back to sign in
+        </div>
+        <form onSubmit={verifyPhone} className="mt-6 space-y-4">
+          <Label htmlFor="code">Confirmation code</Label>
+          <Input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{4,8}"
+            minLength={4}
+            maxLength={8}
+            required
+          />
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Verifying…" : "Confirm phone number"}
+          </Button>
+        </form>
+        <div className="mt-4 flex flex-wrap justify-between gap-2">
+          <Button variant="link" disabled={loading} onClick={resendCode}>
+            Resend code
+          </Button>
+          <Button variant="link" disabled={loading} onClick={() => setConfirmationPhone("")}>
+            Change phone number
           </Button>
         </div>
       </AuthFrame>
@@ -137,18 +188,25 @@ function AuthPage() {
         </p>
       </div>
       <div className="mt-6 grid grid-cols-2 rounded-xl bg-muted p-1">
-        <button
+        <Button
+          variant="ghost"
+          disabled={loading}
           onClick={() => setMode("signin")}
           className={`rounded-lg py-2.5 text-sm font-bold ${mode === "signin" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
         >
           Sign in
-        </button>
-        <button
-          onClick={() => setMode("signup")}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={loading}
+          onClick={() => {
+            setMode("signup");
+            setMethod("phone");
+          }}
           className={`rounded-lg py-2.5 text-sm font-bold ${mode === "signup" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
         >
           Create account
-        </button>
+        </Button>
       </div>
       <div className="mt-6 grid gap-3">
         <Button
@@ -173,7 +231,7 @@ function AuthPage() {
       </div>
       <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
-        OR USE EMAIL
+        OR USE YOUR PHONE
         <span className="h-px flex-1 bg-border" />
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -192,20 +250,43 @@ function AuthPage() {
           </div>
         )}
         <div className="space-y-2">
-          <Label htmlFor="email">Email address</Label>
+          {mode === "signin" && (
+            <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Sign-in method">
+              <Button
+                type="button"
+                variant={method === "phone" ? "secondary" : "ghost"}
+                disabled={loading}
+                onClick={() => setMethod("phone")}
+              >
+                Phone number
+              </Button>
+              <Button
+                type="button"
+                variant={method === "email" ? "secondary" : "ghost"}
+                disabled={loading}
+                onClick={() => setMethod("email")}
+              >
+                Existing email account
+              </Button>
+            </div>
+          )}
+          <Label htmlFor="identifier">
+            {method === "phone" ? "Phone number" : "Email address"}
+          </Label>
           <Input
-            id="email"
-            name="email"
-            type="email"
+            key={method}
+            id="identifier"
+            name="identifier"
+            type={method === "phone" ? "tel" : "email"}
             required
-            autoComplete="email"
-            placeholder="you@business.com"
+            autoComplete={method === "phone" ? "tel" : "email"}
+            placeholder={method === "phone" ? "+255 712 345 678" : "you@business.com"}
           />
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            {mode === "signin" && (
+            {mode === "signin" && method === "email" && (
               <Link to="/forgot-password" className="text-xs font-semibold text-primary">
                 Forgot password?
               </Link>
@@ -221,14 +302,16 @@ function AuthPage() {
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
               className="pr-11"
             />
-            <button
+            <Button
               type="button"
-              className="absolute right-3 top-2.5 text-muted-foreground"
+              variant="ghost"
+              size="icon"
+              className="absolute right-1 top-0 size-9 text-muted-foreground"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </button>
+            </Button>
           </div>
           {mode === "signup" && (
             <p className="text-xs text-muted-foreground">
