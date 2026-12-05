@@ -12,9 +12,10 @@
 - [x] Notifications, proof-file restrictions, authorization hardening and regression checks
 - [x] Initial Super Admin provisioned for jumafeisal69@gmail.com
 - [x] Manifest-only home-screen installation with branded icons and a secure dashboard launch
+- [x] Phone-and-password registration, SMS confirmation/resend screens and existing email sign-in (4 rule tests passed; mobile UI checked with simulated SMS response)
 
 ## Release blockers and remaining scope
-- [ ] Phone-and-password registration with SMS confirmation (implement screens; SMS service setup and real-number verification required)
+- [ ] Enable/configure phone sign-in with an SMS service and verify registration on a real phone (SMS setup answer pending; real delivery not verified)
 - [x] Apply TZS 10,000 monthly to Starter (default after plan clarification was skipped)
 - [ ] Confirm Growth/Business provisional prices and verified merchant details (remaining prices unconfirmed; payment-details question open)
 - [ ] Two-account end-to-end RLS and employee invitation checks (temporary test account declined)
